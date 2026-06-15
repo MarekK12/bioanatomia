@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anatomia Interaktywna | Biologia Rozszerzona</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bioPrimary: '#0f172a',
+                        bioAccent: '#10b981',
+                        bioAccentHover: '#059669',
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <nav class="glass sticky top-0 z-50 border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center cursor-pointer" onclick="showSection('home')">
+                    <span class="text-xl font-bold text-bioPrimary flex items-center gap-2">
+                        <span class="text-bioAccent">🧬</span> BioAnatomia<span class="text-xs bg-bioAccent text-white px-2 py-0.5 rounded-full font-normal">3 LO</span>
+                    </span>
+                </div>
+                <div class="hidden md:flex items-center space-x-1">
+                    <button onclick="showSection('home')" class="px-3 py-2 rounded-md text-sm font-medium hover:text-bioAccent transition-colors">Start</button>
+                    <div class="relative group">
+                        <button class="px-3 py-2 rounded-md text-sm font-medium hover:text-bioAccent transition-colors flex items-center gap-1">
+                            Układy Narządów ▾
+                        </button>
+                        <div class="absolute right-0 w-56 mt-2 bg-white rounded-xl shadow-xl border border-slate-100 hidden group-hover:block transition-all duration-300">
+                            <div class="p-2 grid grid-cols-1 gap-1" id="dropdown-menu">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <section id="home-section" class="space-y-12 animate-fade-in">
+            <div class="text-center max-w-3xl mx-auto space-y-4 py-12">
+                <h1 class="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
+                    Mistrzowskie Repetytorium z <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-teal-600">Anatomii Człowieka</span>
+                </h1>
+                <p class="text-lg text-slate-600 leading-relaxed">
+                    Interaktywne kompendium wiedzy stworzone z myślą o uczniach klas biologiczno-chemicznych. Szybka powtórka do sprawdzianów i matury na poziomie rozszerzonym. Treść, schematy, wideo i testy w jednym miejscu.
+                </p>
+                <div class="pt-4">
+                    <button onclick="scrollToSystems()" class="bg-bioAccent hover:bg-bioAccentHover text-white font-semibold px-8 py-3 rounded-xl shadow-lg shadow-emerald-200 transition-all transform hover:-translate-y-0.5">
+                        Rozpocznij naukę
+                    </button>
+                </div>
+            </div>
+
+            <div id="systems-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-6">
+            </div>
+        </section>
+
+        <section id="system-content-section" class="hidden space-y-8 animate-fade-in">
+            <button onclick="showSection('home')" class="text-sm font-medium text-slate-500 hover:text-bioAccent flex items-center gap-1 transition-colors">
+                ← Powrót do strony głównej
+            </button>
+
+            <div class="border-b border-slate-200 pb-4">
+                <h2 id="system-title" class="text-3xl font-bold text-slate-900">Nazwa Układu</h2>
+                <p class="text-slate-500 mt-1">Poziom: Biologia Rozszerzona (Klasa 3 Liceum)</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 space-y-8">
+                    <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                        <h3 class="text-xl font-semibold text-slate-900">To MUSISZ wiedzieć</h3>
+                        <div id="system-text" class="text-slate-600 leading-relaxed space-y-1">
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                        <h3 class="text-xl font-semibold text-slate-900">Kluczowe struktury i funkcje – zestawienie</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="border-b border-slate-200 text-slate-400 font-medium">
+                                        <th id="col1" class="py-3 px-4">Element / Proces</th>
+                                        <th id="col2" class="py-3 px-4">Charakterystyka / Rola w organizmie</th>
+                                        <th id="col3" class="py-3 px-4 hidden"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="system-table-body" class="text-slate-600 divide-y divide-slate-100">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-8">
+                    <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6 rounded-2xl shadow-md space-y-3">
+                        <h3 class="text-lg font-bold text-bioAccent">✨ Pamiętaj na maturę!</h3>
+                        <ul id="system-highlights" class="space-y-2 text-sm text-slate-300 list-disc list-inside">
+                        </ul>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2">
+                        <h4 class="text-xs font-semibold text-slate-400 tracking-wider uppercase">Schemat poglądowy <span class="text-[10px] text-bioAccent font-normal lowercase">(kliknij, aby powiększyć)</span></h4>
+                        <div id="system-image-placeholder" class="w-full h-auto bg-slate-100 rounded-xl flex flex-col items-center justify-center text-center p-2 border border-slate-200 overflow-hidden">
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                        <h4 class="text-xs font-semibold text-slate-400 tracking-wider uppercase">Materiał Wideo</h4>
+                        <div class="relative pb-[56.25%] h-0 rounded-xl overflow-hidden shadow-inner bg-slate-900" id="video-container">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-emerald-50/60 border border-emerald-100 rounded-2xl p-6 sm:p-8 space-y-6">
+                <div class="space-y-1">
+                    <h3 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                        <span>📝</span> Sprawdź swoją wiedzę
+                    </h3>
+                    <p class="text-slate-600 text-sm">Rozwiąż mini-quiz oparty na powyższym materiale, aby utrwalić pojęcia.</p>
+                </div>
+                
+                <div id="quiz-container" class="space-y-6">
+                </div>
+
+                <div class="pt-2 flex items-center gap-4">
+                    <button onclick="checkQuiz()" class="bg-slate-900 hover:bg-slate-800 text-white font-medium px-6 py-2.5 rounded-xl transition-colors">
+                        Sprawdź odpowiedzi
+                    </button>
+                    <div id="quiz-result" class="text-lg font-bold text-slate-900 hidden"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-sm text-slate-400">
+        <p>&copy; 2026 Projekt na lekcję informatyki - Anatomia Interaktywna 3 LO</p>
+    </footer>
+
+    <div id="image-modal" class="fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center p-4 cursor-zoom-out animate-fade-in" onclick="closeImageModal()">
+        <img id="modal-img" src="" alt="Powiększony schemat" class="max-w-full max-h-[90vh] rounded-xl shadow-2xl object-contain border border-slate-800">
+        <div class="absolute top-4 right-4 bg-black/40 text-white px-3 py-1.5 rounded-lg text-xs font-semibold backdrop-blur-sm pointer-events-none">
+            Kliknij gdziekolwiek, aby zamknąć ×
+        </div>
+    </div>
+
+    <script>
+        const biologyData = {
+            powłokowy: {
+                title: "Układ powłokowy (Skóra)",
+                icon: "🛡️",
+                desc: "Ochrona bariery organizmu, termoregulacja i synteza witaminy D3.",
+                imageUrl: "https://esencjapieknosci.pl/wp-content/uploads/2018/07/Budowa-skory-2.jpg",
+                text: `
+<h3 class="text-lg font-bold mt-4">Budowa skóry</h3>
+<p>Skóra człowieka ma strukturę warstwową i składa się z trzech głównych części:</p>
+<p><strong>Naskórek (epidermis):</strong> Zbudowany z tkanki nabłonkowej wielowarstwowej płaskiej rogowaciejącej. Jego zewnętrzna warstwa stale się złuszcza, a głębsza (warstwa rozrodcza) produkuje nowe komórki. Zawiera melaninę – barwnik chroniący przed promieniowaniem UV.</p>
+<p><strong>Skóra właściwa (dermis):</strong> Zbudowana z tkanki łącznej włóknistej. Jest mocna i elastyczna dzięki włóknom kolagenowym i elastynowym. To tutaj znajdują się naczynia krwionośne, receptory (bólu, dotyku, temperatury) oraz korzenie włosów i gruczoły.</p>
+<p><strong>Tkanka podskórna (hypodermis):</strong> Zbudowana głównie z tkanki tłuszczowej. Nie jest stricte częścią skóry, ale ściśle z nią współpracuje.</p>
+<h3 class="text-lg font-bold mt-6">Główne funkcje układu powłokowego</h3>
+<ul class="list-disc pl-6 space-y-2">
+<li><strong>Ochronna:</strong> Chroni przed urazami mechanicznymi, wnikaniem drobnoustrojów chorobotwórczych oraz promieniowaniem UV.</li>
+<li><strong>Termoregulacyjna:</strong> Wydzielanie potu chłodzi organizm, a zwężanie i rozszerzanie naczyń krwionośnych reguluje oddawanie ciepła.</li>
+<li><strong>Wydalnicza i wydzielnicza:</strong> Wraz z potem usuwane są zbędne produkty przemiany materii (np. mocznik). Skóra wydziela też łój, który natłuszcza naskórek i włosy.</li>
+<li><strong>Syntetyzująca:</strong> Pod wpływem promieni słonecznych w skórze dochodzi do syntezy witaminy D3 z jej prekursorów.</li>
+<li><strong>Receptorowa:</strong> Pozwala odczuwać dotyk, ucisk, ciepło, zimno oraz ból.</li>
+</ul>
+`, 
+                highlights: [
+                    "Melanocyty chronią przed mutacjami DNA wywołanymi UV.",
+                    "Synteza witaminy D3 zachodzi w naskórku pod wpływem UVB.",
+                    "Wydzielanie potu to mechanizm utraty ciepła przez parowanie."
+                ],
+                table: [
+                    { cecha: "Warstwa rogowa naskórka", naskorek: "Zrogowaciałe komórki", skora: "Wypełnione keratyną, nieprzepuszczalne dla patogenów" },
+                    { cecha: "Gruczoły łojowe", naskorek: "Ujście w mieszku", skora: "Właściwa lokalizacja, natłuszczanie i ochrona" },
+                    { cecha: "Ciałka Meissnera / Paciniego", naskorek: "Brak", skora: "Mechanoreceptory dotyku, ucisku i wibracji" }
+                ],
+                video: "https://www.youtube.com/watch?v=im-6g47idpU", 
+                imageDesc: "🔬 Schemat przekroju poprzecznego przez skórę człowieka z widocznym naskórkiem, skórą właściwą, aparatami włosowo-łojowymi oraz receptorami.",
+                quiz: [
+                    { q: "W której warstwie skóry znajdują się naczynia krwionośne, receptory oraz korzenie włosów?", a: ["Naskórek", "Skóra właściwa", "Tkanka podskórna"], c: 1 },
+                    { q: "Jaką funkcję pełni melanina znajdująca się w naskórku?", a: ["Chroni skórę przed promieniowaniem UV", "Wytwarza pot", "Magazynuje tłuszcz"], c: 0 },
+                    { q: "W której warstwie skóry znajduje się głównie tkanka tłuszczowa?", a: ["Naskórek", "Skóra właściwa", "Tkanka podskórna"], c: 2 },
+                    { q: "Która funkcja skóry umożliwia odczuwanie dotyku, bólu i temperatury?", a: ["Termoregulacyjna", "Receptorowa", "Wydalnicza"], c: 1 },
+                    { q: "Co dzieje się w skórze pod wpływem promieni słonecznych?", a: ["Powstaje łój", "Usuwany jest mocznik", "Zachodzi synteza witaminy D₃"], c: 2 }
+                ]
+            },
+            ruchu: {
+                title: "Układ ruchu",
+                icon: "🦴",
+                desc: "Szkielet i mięśnie pracujące jako system dźwigni w lokomocji.",
+                imageUrl: "https://organicfitness.pl/wp-content/uploads/2025/12/miesnie-plecow-schemat-1024x558.jpg",
+                text: `
+<p>Układ ruchu człowieka charakteryzuje się podziałem na część bierną oraz czynną.</p>
+<h3 class="text-lg font-bold mt-4">Budowa szczegółowa</h3>
+<p><strong>Szkielet osiowy:</strong></p>
+<ul class="list-disc pl-6 mb-2">
+<li>Czaszka (mózgoczaszka chroniąca mózg i trzewioczaszka dająca oparcie narządom zmysłów).</li>
+<li>Kręgosłup (33–34 kręgi podzielone na odcinki: szyjny, piersiowy, lędźwiowy, krzyżowy, guziczny; posiada naturalne krzywizny – lordozy i kifozy).</li>
+<li>Klatka piersiowa (mostek, 12 par żeber: prawdziwe, rzekome i wolne).</li>
+</ul>
+<p><strong>Szkielet kończyn i obręczy:</strong></p>
+<ul class="list-disc pl-6 mb-2">
+<li>Kończyna górna wolna (kość ramienna, przedramienia: łokciowa i promieniowa, kości ręki) połączona z tułowiem obręczą barkową (łopatka, obojczyk).</li>
+<li>Kończyna dolna wolna (kość udowa, rzepka, kości podudzia: piszczelowa i strzałkowa, kości stopy) połączona obręczą miedniczną (kości miedniczne, kość krzyżowa).</li>
+</ul>
+<p><strong>Połączenia kości:</strong></p>
+<ul class="list-disc pl-6 mb-2">
+<li>Ścisłe: więzozrosty (szwy w czaszce), chrząstkozrosty (krążki międzykręgowe), kościozrosty.</li>
+<li>Ruchome (stawy): składają się z powierzchni stawowych, torebki stawowej (produkuje mazię stawową) i więzadeł. Typy stawów: zawiasowy, obrotowy, kulisty, siodełkowaty.</li>
+</ul>
+<p><strong>Tkanka kostna i chrzęstna:</strong> Komórki kostne (osteocyty, osteoblasty, osteoklasty) zanurzone w twardej istocie międzykomórkowej (sole wapnia i fosforu + kolagen). Tkanka kostna zbita buduje osteony.</p>
+<p><strong>Mięśnie szkieletowe:</strong> Zbudowane z tkanki mięśniowej poprzecznie prążkowanej. Składają się z brzuśca oraz ścięgien (mocujących mięsień do kości). Podstawową jednostką kurczliwą jest sarkomer (zawierający białka: aktynę i miozynę). Skurcz mięśnia zachodzi zgodnie z teorią ślizgową, gdzie filamenty aktynowe wsuwają się między miozynowe przy udziale jonów wapnia (Ca2+) i ATP.</p>
+<h3 class="text-lg font-bold mt-4">Funkcje szczegółowe</h3>
+<ul class="list-disc pl-6 space-y-1">
+<li><strong>Mechaniczna funkcja podporowa:</strong> Nadaje ciału określony kształt i proporcje.</li>
+<li><strong>Lokomocja (ruch):</strong> Mięśnie działają jako dźwignie przesuwające kości w stawach na skutek impulsów z układu nerwowego (praca mięśni antagonistycznych, np. biceps i triceps).</li>
+<li><strong>Funkcja ochronna:</strong> Tworzy sztywne klatki i puszki chroniące kluczowe narządy (mózg, rdzeń kręgowy, płuca, serce).</li>
+<li><strong>Funkcja metaboliczna i magazynowa:</strong> Kości są głównym magazynem wapnia, fosforu i magnezu w organizmie, które w razie potrzeby są uwalniane do krwi.</li>
+<li><strong>Funkcja krwiotwórcza (hematopoetyczna):</strong> Szpik kostny czerwony (obecny w kościach płaskich i nasadach kości długich) produkuje erytrocyty, leukocyty i trombocyty.</li>
+</ul>
+`,
+                highlights: [
+                    "Sarkomer skraca się podczas skurczu (linie Z zbliżają się do siebie).",
+                    "Wapń wiąże się z troponiną, co odsłania miejsca wiązania na aktynie.",
+                    "Osteoklasty umożliwiają resorpcję kości i regulację poziomu wapnia we krwi."
+                ],
+                table: [
+                    { name: "Sarkomer", desc: "Odcinek miofibryli pomiędzy dwiema liniami Z. Podstawa skurczu." },
+                    { name: "Szkielet osiowy", desc: "Czaszka, kręgosłup, klatka piersiowa. Chroni narządy wewnętrzne." },
+                    { name: "Staw maziowy", desc: "Ruchome połączenie kości z jamą stawową wypełnioną mazią zmniejszającą tarcie." }
+                ],
+                video: "https://www.youtube.com/watch?v=V-YDzKoR4YM",
+                imageDesc: "🦴 Szkielet człowieka i rozmieszczenie mięśni w ciele człowieka.",
+                quiz: [
+                    { q: "Jaki jon jest niezbędny do zapoczątkowania teorii ślizgowej skurczu mięśnia?", a: ["Jon sodowy Na+", "Jon wapniowy Ca2+", "Jon potasowy K+"], c: 1 },
+                    { q: "Komórki odpowiedzialne za niszczenie i resorpcję tkanki kostnej to:", a: ["Osteocyty", "Osteoblasty", "Osteoklasty"], c: 2 },
+                    { q: "Która strefa sarkomeru zawiera wyłącznie filamenty grube (miozynowe)?", a: ["Smuga H", "Prążek I", "Linia Z"], c: 0 },
+                    { q: "Połączeniem ścisłym kości (nieruchomym) są:", a: ["Chrząstkozrosty", "Szwy w czaszce", "Stawy obrotowe"], c: 1 },
+                    { q: "Bezpośrednim źródłem energii potrzebnym do ruchu głów miozyny jest hydroliza:", a: ["Glukozy", "Fosfokreatyny", "ATP"], c: 2 }
+                ]
+            },
+            pokarmowy: {
+                title: "Układ pokarmowy",
+                icon: "🍏",
+                desc: "Trawienie enzymatyczne makrocząsteczek oraz wchłanianie nutrientów.",
+                imageUrl: "https://fizjosystem.com/gallery/uklad.jpg",
+                text: `
+<p>Układ pokarmowy odpowiada za obróbkę mechaniczną, chemiczną oraz przyswojenie składników odżywczych.</p>
+<h3 class="text-lg font-bold mt-4">Budowa szczegółowa</h3>
+<p><strong>Jama ustna:</strong> Zawiera zęby (32 u dorosłego: siekacze, kły, przedtrzonowe, trzonowe) do rozdrabniania, język (narząd mięśniowy do mieszania pokarmu i wyczuwania smaku) oraz ujścia ślinianek (przyusznych, podżuchwowych, podjęzykowych).</p>
+<p><strong>Gardło i przełyk:</strong> Gardło to wspólny odcinek układu pokarmowego i oddechowego; nagłośnia zamyka wejście do krtani podczas połykania. Przełyk to długa rura transportująca pokarm za pomocą ruchów perystaltycznych.</p>
+<p><strong>Żołądek:</strong> Mięśniowy worek o silnie kwasowym środowisku (pH ok. 1-2). Jego ściany wydzielają sok żołądkowy (kwas solny, enzymy: pepsynogen/pepsyna, podpuszczka oraz śluz ochronny).</p>
+<p><strong>Jelito cienkie:</strong> Dzieli się na dwunastnicę, jelito czcze i jelito kręte. Ściana wewnętrzna pokryta jest fałdami i milionami kosmków jelitowych (które maksymalnie zwiększają powierzchnię wchłaniania).</p>
+<p><strong>Jelito grube:</strong> Składa się z jelita ślepego (z wyrostkiem robaczkowym), okrężnicy (wstępującej, poprzecznej, zstępującej, esowatej) oraz odbytnicy zakończonej odbytem.</p>
+<p><strong>Duże gruczoły trawienne:</strong></p>
+<ul class="list-disc pl-6 mb-2">
+<li>Wątroba: największy gruczoł, produkuje żółć (magazynowaną w pęcherzyku żółciowym).</li>
+<li>Trzustka: produkuje silny sok trzustkowy odprowadzany do dwunastnicy.</li>
+</ul>
+<h3 class="text-lg font-bold mt-4">Funkcje szczegółowe</h3>
+<p><strong>Trawienie mechaniczne:</strong> Żucie w jamie ustnej, mieszanie i rozcieranie pokarmu w żołądku.</p>
+<p><strong>Trawienie chemiczne (enzymatyczne):</strong></p>
+<ul class="list-disc pl-6 mb-2">
+<li>W jamie ustnej: amylaza ślinowa zapoczątkowuje rozkład skrobi.</li>
+<li>W żołądku: pepsyna rozkłada białka na krótsze łańcuchy (polipeptydy); kwas solny denaturuje białka i zabija bakterie.</li>
+<li>W dwunastnicy: żółć z wątroby emulguje tłuszcze (rozbija na małe kropelki). Sok trzustkowy i jelitowy (amylaza, trypsyna, chymotrypsyna, lipaza) rozkładają węglowodany do cukrów prostych, białka do aminokwasów, a tłuszcze do glicerolu i kwasów tłuszczowych.</li>
+</ul>
+<p><strong>Wchłanianie (Absorpcja):</strong> Drobnocząsteczkowe produkty trawienia są wchłaniane przez kosmki jelitowe – aminokwasy i cukry trafiają do krwi, a kwasy tłuszczowe do limfy.</p>
+<p><strong>Funkcja metaboliczna i detoksykacyjna (Wątroba):</strong> Wątroba neutralizuje toksyny (np. alkohol, leki), magazynuje glikogen (zapasowy cukier), witaminy (A, D, B12) oraz przekształca toksyczny amoniak w mocznik.</p>
+<p><strong>Resorpcja wody i formowanie kału:</strong> W jelicie grubym dochodzi do intensywnego wchłaniania zwrotnego wody i soli mineralnych. Obecna tam flora bakteryjna syntetyzuje witaminy z grupy B oraz witaminę K.</p>
+`,
+                highlights: [
+                    "Wątroba nie produkuje enzymów trawiennych, ale jej żółć emulguje tłuszcze.",
+                    "Kosmki jelitowe posiadają naczynia włosowate (cukry, aminokwasy) i limfatyczne (tłuszcze).",
+                    "Optymalne pH pepsyny jest silnie kwasowe, a enzymów trzustkowych – zasadowe."
+                ],
+                table: [
+                    { name: "Pepsynogen / Pepsyna", desc: "Endopeptydaza żołądkowa rozcinająca wiązania peptydowe w środowisku kwasowym." },
+                    { name: "Gastryna", desc: "Hormon żołądkowy stymulujący wydzielanie kwasu solnego." },
+                    { name: "Kosmki jelitowe", desc: "Wypustki błony śluzowej odpowiedzialne za transport substancji odżywczych do krwiobiegu." }
+                ],
+                video: "https://www.youtube.com/watch?v=Ign0mYNjI2I",
+                imageDesc: "🧪 Schemat układu pokarmowego człowieka.",
+                quiz: [
+                    { q: "Gdzie zachodzi proces emulsyfikacji lipidów przez żółć?", a: ["W żołądku", "W dwunastnicy", "W jelicie grubym"], c: 1 },
+                    { q: "Który enzym odpowiada za początkowe trawienie skrobi w jamie ustnej?", a: ["Amylaza ślinowa (ptialina)", "Pepsyna", "Lipaza"], c: 0 },
+                    { q: "Który z wymienionych enzymów jest wydzielany w postaci nieaktywnego zymogenu?", a: ["Amylaza trzustkowa", "Trypsyna (jako trypsynogen)", "Lipaza żołądkowa"], c: 1 },
+                    { q: "Do naczyń limfatycznych kosmka jelitowego wchłaniane są głównie produkty cyklu trawienia:", a: ["Białek", "Cukrów prostych", "Tłuszczów"], c: 2 },
+                    { q: "Jaką funkcję w żołądku pełni kwas solny (HCl)?", a: ["Trawi cukry", "Emulguje tłuszcze", "Działa bakteriobójczo i aktywuje pepsynogen"], c: 2 }
+                ]
+            },
+            oddechowy: {
+                title: "Układ oddechowy",
+                icon: "💨",
+                desc: "Wymiana gazowa zewnętrzna i wewnętrzna, transport tlenu i CO2.",
+                imageUrl: "https://static.zpe.gov.pl/portal/f/res-minimized/R12lOl5yIe7L2/3/AZMgraBifFxuGhjvuFkeEAKEZTa10c84.png",
+                text: `
+<p>Zapewnia stały dopływ tlenu do metabolizmu komórkowego i usuwanie gazowych produktów odpadowych.</p>
+<h3 class="text-lg font-bold mt-4">Budowa szczegółowa</h3>
+<p><strong>Jama nosowa:</strong> Wyścielona silnie unaczynioną błoną śluzową z rzęskami oraz receptorami węchowymi.</p>
+<p><strong>Krtań:</strong> Narząd chrzęstny (główna chrząstka to tarczowata, wejście chroni nagłośnia). Wewnątrz znajdują się fałdy głosowe (struny głosowe) rozpięte pomiędzy chrząstkami.</p>
+<p><strong>Tchawica i oskrzela główne:</strong> Droga zbudowana z chrzęstnych półpierścieni (zapobiegających zapadaniu się ścian), wyścielona nabłonkiem migawkowym (rzęskowym). Oskrzela główne wnikają do płuc i dzielą się na coraz mniejsze oskrzeliki.</p>
+<p><strong>Płuca:</strong> Płuco prawe ma 3 płaty, lewe ma 2 płaty (ze względu na położenie serca). Oskrzeliki kończą się pęcherzykami płucnymi.</p>
+<p><strong>Pęcherzyki płucne:</strong> Cienkościenne (nabłonek jednowarstwowy płaski) pęcherzyki, gęsto oplecione siecią naczyń włosowatych. Ich wnętrze pokrywa surfaktant (substancja zapobiegająca sklejaniu się pęcherzyków).</p>
+<p><strong>Mięśnie oddechowe:</strong> Przepona (płaski mięsień oddzielający klatkę piersiową od brzucha) oraz mięśnie międzyżebrowe.</p>
+<h3 class="text-lg font-bold mt-4">Funkcje szczegółowe</h3>
+<p><strong>Kondycjonowanie powietrza:</strong> Jama nosowa ogrzewa powietrze (dzięki bogatemu unaczynieniu), nawilża je (śluz) i oczyszcza z pyłów (włoski i rzęski nabłonka migawkowego).</p>
+<p><strong>Wentylacja płuc (mechanika oddychania):</strong></p>
+<ul class="list-disc pl-6 mb-2">
+<li>Wdech (proces aktywny): skurcz przepony (obniża się) i mięśni międzyżebrowych (unoszą żebra), co zwiększa objętość klatki piersiowej, tworzy podciśnienie i zasysa powietrze.</li>
+<li>Wydech (proces bierny): rozluźnienie mięśni, klatka piersiowa opada, wypychając powietrze.</li>
+</ul>
+<p><strong>Zewnętrzna wymiana gazowa:</strong> Zachodzi w pęcherzykach płucnych na zasadzie dyfuzji prostej (zgodnie z różnicą ciśnień parcjalnych). Tlen przenika z pęcherzyka do krwi (wiąże się z hemoglobiną w erytrocytach), a dwutlenek węgla przenika z krwi do pęcherzyka, skąd jest wydychany (w osoczu transportowany głównie w postaci jonów wodorowęglanowych HCO3-).</p>
+<p><strong>Fonacja:</strong> Krtań działa jako narząd głosu – przepływające powietrze wprawia fałdy głosowe w drgania, co generuje dźwięki modyfikowane potem przez język, wargi i podniebienie.</p>
+`,
+                highlights: [
+                    "Wentylacja płuc opiera się na pracy przepony i mięśni międzyżebrowych.",
+                    "Surfaktant obniża napięcie powierzchniowe w pęcherzykach płucnych.",
+                    "Głównym bodźcem oddechowym dla mózgowia jest wzrost stężenia CO2 (i spadek pH) we krwi."
+                ],
+                table: [
+                    { name: "Pęcherzyk płucny", desc: "Miejsce wymiany gazowej o cienkiej, unaczynionej ścianie nabłonkowej." },
+                    { name: "Hemoglobina", desc: "Białko tetrameryczne z grupami hemowymi wiążącymi tlen w sposób odwracalny." },
+                    { name: "Anhydraza węglanowa", desc: "Enzym erytrocytów katalizujący uwodnienie CO2 do kwasu węglowego." }
+                ],
+                video: "https://www.youtube.com/watch?v=6x1LeC_uhwU",
+                imageDesc: "💨 Schemat budowy układu oddechowego.",
+                quiz: [
+                    { q: "Jaka jest główna postać transportowa CO2 we krwi człowieka?", a: ["Karbaminohemoglobina", "Jony wodorowęglanowe (HCO3-) w osoczu", "Wolny gaz rozpuszczony w wodzie"], c: 1 },
+                    { q: "Substancja białkowo-lipidowa zapobiegająca zapadaniu się pęcherzyków płucnych to:", a: ["Śluz", "Surfaktant", "Pleura"], c: 1 },
+                    { q: "Co dzieje się z klatką piersiową i przeponą podczas wdechu?", a: ["Przepona się kurczy i obniża, mięśnie międzyżebrowe kurczą się", "Przepona rozluźnia się i podnosi", "Mięśnie międzyżebrowe rozluźniają się"], c: 0 },
+                    { q: "Ośrodek oddechowy w mózgowiu reaguje najsilniej na:", a: ["Spadek poziomu tlenu", "Wzrost stężenia jonów wodorowych (spadek pH) wywołany CO2", "Zmiany ciśnienia atmosferycznego"], c: 1 },
+                    { q: "Wymiana gazowa w płucach zachodzi na drodze:", a: ["Transportu aktywnego", "Dyfuzji prostej", "Osmozy"], c: 1 }
+                ]
+            },
+            krążenia: {
+                title: "Układ krążenia",
+                icon: "❤️",
+                desc: "Zamknięty system transportu krwi, homeostaza i odporność organizmu.",
+                imageUrl: "https://static.zpe.gov.pl/portal/f/res-minimized/RzdqEZWOO5kot/1690198676/2KOfTRWfP2nR5GtsAHEkR9xs06W9qFBd.png",
+                text: `
+<p>Obejmuje układ krwionośny (zamknięty) oraz wspomagający go układ limfatyczny (otwarty).</p>
+<h3 class="text-lg font-bold mt-4">Budowa szczegółowa</h3>
+<p><strong>Serce:</strong> Czterojamowy narząd mięśniowy (tkanka mięśniowa poprzecznie prążkowana serca) otoczony osierdziem. Składa się z dwóch przedsionków (prawego i lewego) oraz dwóch komór (prawej i lewej). Między przedsionkami a komorami oraz na wylocie tętnic znajdują się zastawki (dwudzielna, trójdzielna, półksiężycowate), które wymuszają jeden kierunek ruchu krwi.</p>
+<p><strong>Naczynia krwionośne:</strong></p>
+<ul class="list-disc pl-6 mb-2">
+<li>Tętnice: grube, elastyczne, mięśniowe ściany; wytrzymują wysokie ciśnienie krwi płynącej z serca.</li>
+<li>Żyły: cieńsze ściany, posiadają zastawki zapobiegające cofaniu się krwi (zwłaszcza z dolnych partii ciała).</li>
+<li>Naczynia włosowate (kapilary): zbudowane z jednej warstwy komórek (śródbłonka), umożliwiają wymianę substancji.</li>
+</ul>
+<p><strong>Krew:</strong> Tkanka łączna płynna. Osocze (90% wody, białka: albuminy, globuliny, fibrynogen, sole mineralne) + elementy upostaciowane:</p>
+<ul class="list-disc pl-6 mb-2">
+<li>Erytrocyty (krwinki czerwone): bezjądrzaste u ssaków, zawierają hemoglobinę.</li>
+<li>Leukocyty (krwinki białe): posiadają jądro, dzielą się na granulocyty i agranulocyty (limfocyty, monocyty).</li>
+<li>Trombocyty (płytki krwi): fragmenty komórek odpowiedzialne za krzepnięcie.</li>
+</ul>
+<p><strong>Układ limfatyczny:</strong> Naczynia limfatyczne, limfa (chłonka), węzły chłonne (filtry zatrzymujące drobnoustroje), śledziona (rozpad starych erytrocytów, magazyn krwi) oraz grasica (dojrzewanie limfocytów T).</p>
+<h3 class="text-lg font-bold mt-4">Funkcje szczegółowe</h3>
+<p><strong>Transport gazów i substancji odżywczych:</strong> Dostarcza O2 z płuc i składniki odżywcze z układu pokarmowego do komórek; odprowadza CO2 do płuc oraz mocznik do nerek.</p>
+<p><strong>Homeostaza i termoregulacja:</strong> Rozprowadza ciepło wytworzone w narządach wewnętrznych (np. w wątrobie, mięśniach) w kierunku skóry, zapobiegając przegrzaniu lub wychłodzeniu. Reguluje uwodnienie tkanek.</p>
+<p><strong>Funkcja odpornościowa (Immunologiczna):</strong> Leukocyty krążące we krwi i limfie identyfikują oraz niszczą patogeny (poprzez fagocytozę lub produkcję przeciwciał przez limfocyty B).</p>
+<p><strong>Hemostaza (Krzepnięcie krwi):</strong> W miejscu uszkodzenia naczynia płytki krwi tworzą czop, a kaskada białek osocza przekształca rozpuszczalny fibrynogen w nierozpuszczalną fibrynę (włóknik), tworząc skrzep.</p>
+<p><strong>Dwa obiegi krwi:</strong></p>
+<ul class="list-disc pl-6 mb-2">
+<li>Obieg mały (płucny): Prawa komora -> tętnica płucna -> płuca (utlenowanie krwi) -> żyły płucne -> lewy przedsionek. (Tętnice płucne prowadzą krew odtlenowaną, a żyły płucne – natlenowaną).</li>
+<li>Obieg duży (ustrojowy): Lewa komora -> aorta -> całe ciało (oddychanie tkankowe) -> żyły główne -> prawy przedsionek.</li>
+</ul>
+`,
+                highlights: [
+                    "Węzeł zatokowo-przedsionkowy (Keitha-Flacka) generuje spontaniczne potencjały czynnościowe (automatyzm serca).",
+                    "Tętnice płucne prowadzą krew odtlenowaną, a żyły płucne – natlenowaną.",
+                    "Układ limfatyczny jest otwarty i odprowadza nadmiar płynu tkankowego do układu żylnego."
+                ],
+                table: [
+                    { name: "Węzeł zatokowo-przedsionkowy", desc: "Naturalny rozrusznik serca nadający rytm skurczów." },
+                    { name: "Erytrocyty", desc: "Komórki bezjądrzaste u ssaków, maksymalizujące przestrzeń dla hemoglobiny." },
+                    { name: "Zastawki żylne", desc: "Fałdy śródbłonka zapobiegające wstecznemu przepływowi krwi pod wpływem grawitacji." }
+                ],
+                video: "https://www.youtube.com/watch?v=8Sbtte4yKmE",
+                imageDesc: "❤️ Anatomia serca oraz schemat krwiobiegu małego i dużego.",
+                quiz: [
+                    { q: "Które naczynie krwionośne prowadzi krew bogatą w tlen z płuc do serca?", a: ["Tętnica płucna", "Żyła główna", "Żyła płucna"], c: 2 },
+                    { q: "Brak jądra komórkowego i mitochondriów w dojrzałych erytrocytach ssaków pozwala na:", a: ["Efektywniejszy transport tlenu bez jego zużywania", "Szybszą mitozę", "Syntezę przeciwciał"], c: 0 },
+                    { q: "Która zastawka znajduje się pomiędzy lewym przedsionkiem a lewą komorą serca?", a: ["Trójdzielna", "Dwudzielna (mitralna)", "Półksiężycowata aorty"], c: 1 },
+                    { q: "Nadrzędnym rozrusznikiem serca odpowiedzialnym za automatyzm jego skurczów jest:", a: ["Pęćek Hisa", "Węzeł zatokowo-przedsionkowy", "Włókna Purkinjego"], c: 1 },
+                    { q: "Krew z grupy AB posiada na powierzchni erytrocytów:", a: ["Antygeny A oraz B", "Brak antygenów", "Wyłącznie przeciwciała anty-A"], c: 0 }
+                ]
+            },
+            moczowy: {
+                title: "Układ wydalniczy",
+                icon: "💧",
+                desc: "Filtracja krwi, osmoregulacja i wydalanie produktów azotowych.",
+                imageUrl: "https://static.zpe.gov.pl/portal/f/res-minimized/R1ICq3HJtkQdr/1677051222/1O8EYJXKM8o7soAsw1QPLYqSyvzVjCpi.png",
+                text: `
+<p>Odpowiada za utrzymanie stałości środowiska wewnętrznego poprzez usuwanie zbędnych metabolitów.</p>
+<h3 class="text-lg font-bold mt-4">Budowa szczegółowa</h3>
+<p><strong>Nerki:</strong> Narządy o kształcie fasoli, położone zaotrzewnowo. Składają się z kory nerkowej (zewnętrznej) i rdzenia nerkowego (wewnętrznego, tworzącego piramidy nerkowe). Główną jednostką strukturalną i funkcjonalną jest nefron (około 1 miliona w jednej nerce).</p>
+<p><strong>Budowa Nefronu:</strong></p>
+<ul class="list-disc pl-6 mb-2">
+<li>Ciałko nerkowe: kłębuszek nerkowy (sieć naczyń włosowatych) otoczony torebką Bowmana.</li>
+<li>Kanalik nerkowy: kanalik kręty I rzędu, pętla Henlego, kanalik kręty II rzędu, wpadający do kanalika zbiorczego.</li>
+</ul>
+<p><strong>Drogi wyprowadzające mocz:</strong> Kielichy nerkowe przechodzą w miedniczkę nerkową. Od niej odchodzą dwa moczowody prowadzące do pęcherza moczowego (elastyczny narząd mięśniowy). Pęcherz opróżnia się przez cewkę moczową (u mężczyzn dłuższą, będącą też częścią układu rozrodczego).</p>
+<h3 class="text-lg font-bold mt-4">Funkcje szczegółowe (Proces powstawania moczu)</h3>
+<p><strong>1. Filtracja kłębuszkowa:</strong> Wysokie ciśnienie krwi w kłębuszku nerkowym wypycha wodę, sole mineralne, glukozę, aminokwasy i mocznik przez ściany naczyń do torebki Bowmana. Powstaje mocz pierwotny (ok. 150–180 litrów na dobę u dorosłego, izoosmotyczny z osoczem). Białka i krwinki nie ulegają filtracji.</p>
+<p><strong>2. Resorpcja zwrotna (Wchłanianie):</strong> W kanalikach nerkowych woda, glukoza, aminokwasy oraz potrzebne jony są aktywnie lub biernie wchłaniane z powrotem do krwi. Obowiązkowa zachodzi w kanaliku krętym I stopnia, a nieobowiązkowa pod wpływem wazopresyny ADH w kanaliku zbiorczym. Pętla Henlego działa jako wzmacniacz przeciwprądowy i odpowiada za silne zagęszczanie moczu.</p>
+<p><strong>3. Sekrecja:</strong> Do kanalika nerkowego wydzielane są substancje zbędne lub szkodliwe bezpośrednio z krwi (np. jony wodoru, potasu, resztki leków, barwniki).</p>
+<p><strong>4. Wydalanie ostateczne:</strong> Powstaje mocz ostateczny (ok. 1,5 litra na dobę), składający się głównie z wody (95%), mocznika, kwasu moczowego, kreatyniny i soli mineralnych.</p>
+<p><strong>Regulacja ciśnienia i osmoregulacja:</strong> Nerki regulują objętość płynów ustrojowych. Wydzielają hormon reninę (podnosi ciśnienie krwi) oraz erytropoetynę (EPO), która stymuluje produkcję krwinek czerwonych w szpiku.</p>
+`,
+                highlights: [
+                    "Mocz pierwotny zawiera glukozę i aminokwasy, które muszą ulec resorpcji w 100%.",
+                    "ADH zwiększa przepuszczalność dla wody w kanalikach zbiorczych, zagęszczając mocz.",
+                    "Erytropoetyna (EPO) to hormon produkowany przez nerki, stymulujący powstawanie erytrocytów."
+                ],
+                table: [
+                    { name: "Ciałko nerkowe", desc: "Kłębuszek nerkowy + torebka Bowmana. Miejsce ultrafiltracji mechanicznej." },
+                    { name: "Pętla Henlego", desc: "U-kształtny odcinek odpowiadający za wytworzenie gradientu hipertonicznego w rdzeniu nerki." },
+                    { name: "Mocz ostateczny", desc: "Zagęszczony płyn zawierający głównie wodę, mocznik, kwas moczowy i jony." }
+                ],
+                video: "https://www.youtube.com/watch?v=wsct87eOczw",
+                imageDesc: "🔬 Budowa układu wydalniczego.",
+                quiz: [
+                    { q: "Gdzie zachodzi całkowita resorpcja zwrotna glukozy u zdrowego człowieka?", a: ["W pętli Henlego", "W kanaliku krętym I stopnia (bliższym)", "W torebce Bowmana"], c: 1 },
+                    { q: "Działanie hormonu antydiuretycznego (ADH) powoduje:", a: ["Zwiększenie ilości wydalanego moczu", "Zmniejszenie objętości moczu ostatecznego (jego zagęszczenie)", "Spadek ciśnienia krwi"], c: 1 },
+                    { q: "Składnikiem, który występuje w moczu pierwotnym, ale NIE powinien znaleźć się w moczu ostatecznym zdrowego człowieka, jest:", a: ["Mocznik", "Glukoza", "Kwas moczowy"], c: 1 },
+                    { q: "W którym elemencie nefronu zachodzi proces filtracji krwi?", a: ["W pętli Henlego", "W kanalikach zbiorczych", "W ciałku nerkowym (kłębuszku)"], c: 2 },
+                    { q: "Hormon tkankowy wydzielany przez nerki wpływający na produkcję erytrocytów w szpiku to:", a: ["Renina", "Erytropoetyna (EPO)", "Aldosteron"], c: 1 }
+                ]
+            },
+            nerwowy: {
+                title: "Układ nerwowy",
+                icon: "🧠",
+                desc: "Przewodzenie impulsów, integracja bodźców i homeostaza dynamiczna.",
+                imageUrl: "https://zpe.gov.pl/static-data/portal/f/res/R11ZANQBP1C6J/1775674246/1KPTCVFHXOSVCDS88M1RFAPU72ZTL76S/_MEDIA/2EUK184VZ3KQ4RTOJ2SU2XPC94G8KA1U.png",
+                text: `
+<p>Najbardziej skomplikowany system kontroli, przetwarzający informacje w ułamkach sekund.</p>
+<h3 class="text-lg font-bold mt-4">Budowa szczegółowa</h3>
+<p><strong>Tkanka nerwowa:</strong> Składa się z neuronów (komórek nerwowych) oraz komórek glejowych (odżywiają, chronią i tworzą osłonki mielinowe wokół aksonów, np. lemocyty).</p>
+<p><strong>Budowa neuronu:</strong> Dendryty (krótkie wypustki odbierające sygnał), ciało komórki (perikarion) oraz akson (długa wypustka przewodząca sygnał od ciała komórki do innego neuronu/narządu).</p>
+<p><strong>Ośrodkowy Układ Nerwowy (OUN):</strong></p>
+<ul class="list-disc pl-6 mb-2">
+<li>Mózgowie: Mózg (kora mózgowa podzielona na płaty: czołowy, ciemieniowy, potyliczny, skroniowy), Międzymózgowie (wzgórze, podwzgórze), Pień mózgu (śródmózgowie, most, rdzeń przedłużony) oraz Móżdżek.</li>
+<li>Rdzeń kręgowy: Biegnie w kanale kręgowym, przewodzi sygnały i pośredniczy w odruchach bezwarunkowych.</li>
+</ul>
+<p><strong>Ochrona OUN:</strong> Kości (czaszka, kręgosłup), trzy opony mózgowo-rdzeniowe (twarda, pajęczynówka, miękka) oraz płyn mózgowo-rdzeniowy.</p>
+<p><strong>Obwodowy Układ Nerwowy:</strong> 12 par nerwów czaszkowych i 31 par nerwów rdzeniowych.</p>
+<p><strong>Podział funkcjonalny:</strong></p>
+<ul class="list-disc pl-6 mb-2">
+<li>Somatyczny układ nerwowy: steruje pracą mięśni zależnych od woli, odbiera bodźce ze zmysłów.</li>
+<li>Autonomiczny układ nerwowy (AUN): kontroluje narządy wewnętrzne niezależnie od woli. Dzieli się na część współczulną (sympatyczną – aktywacja, walka, ucieczka, stres) i przywspółczulną (parasympatyczną – odpocznek, trawienie, regeneracja).</li>
+</ul>
+<h3 class="text-lg font-bold mt-4">Funkcje szczegółowe</h3>
+<p><strong>Zjawiska elektrochemiczne:</strong> W stanie spoczynku neuron posiada potencjał spoczynkowy (wnętrze ujemne dzięki pompie sodowo-potasowej). Bodziec progowy wywołuje depolaryzację (otwarcie kanałów Na+ i napływ jonów do wnętrza) tworząc potencjał czynnościowy.</p>
+<p><strong>Przewodzenie synaptyczne:</strong> Przekazywanie impulsu między neuronami zachodzi w synapsach chemicznych za pomocą mediatorów chemicznych (neuroprzekaźników, np. acetylocholiny, dopaminy, serotoniny).</p>
+<p><strong>Integracja i analiza danych:</strong> Kora mózgowa integruje sygnały z różnych zmysłów:</p>
+<ul class="list-disc pl-6 mb-2">
+<li>Płat czołowy: planowanie, myślenie, ruchy świadome, mowa.</li>
+<li>Płat ciemieniowy: odczuwanie dotyku, bólu, temperatury.</li>
+<li>Płat potyliczny: ośrodek wzroku.</li>
+<li>Płat skroniowy: ośrodek słuchu i pamięci.</li>
+</ul>
+<p><strong>Koordynacja motoryczna:</strong> Móżdżek odpowiada za precyzję ruchów, napięcie mięśniowe i utrzymanie równowagi.</p>
+<p><strong>Kontrola funkcji życiowych:</strong> Rdzeń przedłużony zawiera kluczowe ośrodki wegetatywne: ośrodek oddechowy, naczynioruchowy, regulacji pracy serca oraz odruchów obronnych (kichanie, kaszel, wymioty).</p>
+<p><strong>Łuk odruchowy:</strong> Podstawa działania układu – droga, jaką przebywa impuls od receptora, przez nerw czuciowy, ośrodek w rdzeniu kręgowym (lub mózgu), nerw ruchowy, aż do efektora (mięśnia lub gruczołu).</p>
+`,
+                highlights: [
+                    "Pompa sodowo-potasowa transportuje aktywnie 3 jony Na+ na zewnątrz i 2 jony K+ do wewnątrz.",
+                    "Osłonka mielinowa umożliwia depolaryzację skokową (w przewężeniach Ranviera) – znacznie szybszą.",
+                    "Układ autonomiczny współczulny (sympatyczny) mobilizuje organizm (walcz lub uciekaj)."
+                ],
+                table: [
+                    { name: "Potencjał czynnościowy", desc: "Krótkotrwała zmiana polaryzacji błony neuronu pod wpływem bodźca progowego." },
+                    { name: "Neuroglej", desc: "Komórki pomocnicze, pełnią funkcje odżywcze, izolacyjne i ochronne dla neuronów." },
+                    { name: "Łuk odruchowy", desc: "Droga, którą przebywa impuls od receptora, przez efektor, do narządu wykonawczego." }
+                ],
+                video: "https://www.youtube.com/watch?v=zbSQX8e2cTc",
+                imageDesc: "🧠 Budowa neuronu z zaznaczoną osłonką mielinową.",
+                quiz: [
+                    { q: "Który układ aktywuje się w sytuacjach stresowych, powodując np. rozszerzenie źrenic?", a: ["Układ współczulny", "Układ przywspółczulny", "Układ somatyczny"], c: 0 },
+                    { q: "Jaki jest mechanizm działania pompy sodowo-potasowej?", a: ["Transport bierny zgodny z gradientem", "Transport aktywny wymagający nakładu ATP", "Dyfuzja ułatwiona"], c: 1 },
+                    { q: "Fala depolaryzacyjna w aksonach z osłonką mielinową przemieszcza się:", a: ["Wolniej niż w bezrdzennych", "Skokowo, przez przewężenia Ranviera", "W sposób ciągły"], c: 1 },
+                    { q: "Który neuroprzekaźnik odpowiada za przekazywanie impulsu w synapsach nerwowo-mięśniowych?", a: ["Dopamina", "Serotonina", "Acetylocholina"], c: 2 },
+                    { q: "Wskaż prawidłową kolejność elementów łuku odruchowego:", a: ["Receptor -> Droga dośrodkowa -> Ośrodek nerwowy -> Droga odśrodkowa -> Efektor", "Efektor -> Droga odśrodkowa -> Ośrodek -> Receptor", "Receptor -> Efektor -> Ośrodek nerwowy"], c: 0 }
+                ]
+            },
+            zmysłów: {
+                title: "Układ zmysłów",
+                icon: "👁️",
+                desc: "Odbiór fal elektromagnetycznych, mechanicznych i chemicznych ze środowiska.",
+                imageUrl: "https://okulistyka.radom.pl/wp-content/uploads/2024/12/Oko-budowa-anatomiczna.jpg-kopia.jpg",
+                text: `
+<p>Wyspecjalizowane narządy wyposażone w receptory (mechanoreceptory, fotoreceptory, chemoreceptory, termoreceptory) transformują bodźce fizyczne lub chemiczne na impulsy nerwowe.</p>
+<h3 class="text-lg font-bold mt-4">Budowa szczegółowa</h3>
+<p><strong>Narząd wzroku (Oko):</strong></p>
+<ul class="list-disc pl-6 mb-2">
+<li>Gałka oczna składa się z trzech błon: zewnętrznej (twardówka przechodząca z przodu w przezroczystą rogówkę), środkowej (naczyniówka, ciało rzęskowe i tęczówka z otworem – źrenicą) oraz wewnętrznej (siatkówka).</li>
+<li>Siatkówka zawiera fotoreceptory: pręciki (reagują na natężenie światła, widzenie czarno-białe w mroku, zawierają rodopsynę) oraz czopki (reagują na barwy, widzenie ostre, najgęściej skupione w plamce żółtej).</li>
+<li>Układ optyczny: rogówka, ciecz wodnista, soczewka (zdolna do akomodacji, czyli zmiany kształtu przy pracy mięśnia rzęskowego), ciało szkliste.</li>
+</ul>
+<p><strong>Narząd słuchu i równowagi (Ucho):</strong></p>
+<ul class="list-disc pl-6 mb-2">
+<li>Ucho zewnętrzne: małżowina uszna i przewód słuchowy zewnętrzny zakończony błoną bębenkową.</li>
+<li>Ucho środkowe: jama bębenkowa zawierająca trzy kosteczki słuchowe (młoteczek, kowadełko, strzemiączko) połączona z gardłem trąbką Eustachiusza. Kosteczki wzmacniają drgania mechaniczne.</li>
+<li>Ucho wewnętrzne: ślimak (zawiera narząd Cortiego z receptorami słuchu) oraz aparat przedsionkowy (kanały półkoliste rejestrujące przyspieszenia kątowe i woreczki z receptorami równowagi – otolitami).</li>
+</ul>
+<p><strong>Narząd chemiczny – smak i węch:</strong></p>
+<ul class="list-disc pl-6 mb-2">
+<li>Smak: kubki smakowe na języku (wykrywają smaki: słodki, słony, kwaśny, gorzki, umami).</li>
+<li>Węch: nabłonek węchowy w górnej części jamy nosowej wyposażony w rzęski węchowe.</li>
+</ul>
+<p><strong>Narząd dotyku (Skóra):</strong> Wolne zakończenia nerwowe (ból) oraz wyspecjalizowane ciałka dotykowe (Meissnera), ucisku (Paciniego), Krausego (zimno), Ruffiniego (ciepło).</p>
+<h3 class="text-lg font-bold mt-4">Funkcje szczegółowe</h3>
+<ul class="list-disc pl-6 space-y-1">
+<li><strong>Transdukcja czuciowa:</strong> Przekształcanie energii bodźca fizycznego lub chemicznego (światło, fala dźwiękowa, cząsteczka zapachowa) na sygnał elektryczny (impuls nerwowy).</li>
+<li><strong>Widzenie:</strong> Światło przechodzi przez układ optyczny oka, załamuje się i tworzy na siatkówce obraz odwrócony i pomniejszony. Impulsy biegną nerwem wzrokowym do płata potylicznego (miejsce wyjścia nerwu pozbawione fotoreceptorów to plamka ślepa).</li>
+<li><strong>Słyszenie:</strong> Fala dźwiękowa wprawia w drgania błonę bębenkową, kosteczki słuchowe wzmacniają drgania i przekazują je na płyn w ślimaku. Ruch płynu ugina rzęski komórek słuchowych, generując impuls przesyłany do płata skroniowego.</li>
+<li><strong>Utrzymanie równowagi:</strong> Ruch głowy powoduje przemieszczanie się płynu (śródlimfy) w kanałach półkolistych ucha wewnętrznego, co podrażnia komórki zmysłowe i informuje mózg o przyspieszeniu kątowym i liniowym.</li>
+</ul>
+`,
+                highlights: [
+                    "Plamka żółta to skupisko wyłącznie czopków – miejsce najostrzejszego widzenia.",
+                    "Kosteczki słuchowe (młoteczek, kowadełko, strzemiączko) wzmacniają drgania mechaniczne.",
+                    "Akomodacja oka polega na zmianie kształtu soczewki na bardziej wypukłą przy patrzeniu z bliska."
+                ],
+                table: [
+                    { name: "Pręciki", desc: "Fotoreceptory wrażliwe na natężenie światła, zawierają rodopsynę. Odpowiadają za widzenie zmierzchowe." },
+                    { name: "Narząd Cortiego", desc: "Właściwy receptor słuchu zlokalizowany w ślimaku ucha wewnętrznego." },
+                    { name: "Kanały półkoliste", desc: "Struktury ucha wewnętrznego rejestrujące przyspieszenia kątowe (obroty głowy)." }
+                ],
+                video: "https://www.youtube.com/watch?v=0wulr4kthmo",
+                imageDesc: "👁️ Przekrój podłużny oka.",
+                quiz: [
+                    { q: "Gdzie na siatkówce oka znajduje się największe zagęszczenie czopków?", a: ["W plamce ślepej", "W naczyniówce", "W plamce żółtej"], c: 2 },
+                    { q: "Która część ucha bezpośrednio odpowiada za detekcję zmysłu równowagi?", a: ["Ślimak", "Kanały półkoliste i narządy otolitowe", "Błona bębenkowa"], c: 1 },
+                    { q: "Akomodacja oka człowieka (patrzenie na obiekty bliskie) polega na:", a: ["Zmianie kształtu soczewki na bardziej wypukłą", "Przemieszczaniu się siatkówki", "Rozszerzeniu źrenicy"], c: 0 },
+                    { q: "Właściwym receptorem słuchu, zawierającym rzęski czuciowe wewnątrz ślimaka, jest:", a: ["Kowadełko", "Narząd Cortiego", "Łagiewka"], c: 1 },
+                    { q: "Miejsce na siatkówce, z którego wychodzi nerw wzrokowy i które pozbawione jest fotoreceptorów, to:", a: ["Plamka ślepa", "Plamka żółta", "Tęczówka"], c: 0 }
+                ]
+            },
+            hormonalny: {
+                title: "Układ hormonalny",
+                icon: "🩸",
+                desc: "Humoralna regulacja procesów życiowych za pomocą hormonów.",
+                imageUrl: "https://www.alab.pl/centrum-wiedzy/wp-content/uploads/2024/09/Uklad_hormonalny_czlowieka_infograf_1-scaled-1.webp",
+                text: `
+<p>Działa za pomocą hormonów transportowanych przez krew, regulując metabolizm i powolne procesy ogólnoustrojowe.</p>
+<h3 class="text-lg font-bold mt-4">Budowa szczegółowa (Główne gruczoły i ich hormony)</h3>
+<p><strong>Przysadka mózgowa:</strong> Nadrzędny gruczoł sterujący innymi. Wydziela hormon wzrostu (somatotropinę) oraz hormony tropowe (TSH, ACTH, FSH, LH) zmuszające inne gruczoły do pracy. Magazynuje też wazopresynę (ADH) i oksytocynę (produkowane przez podwzgórze).</p>
+<p><strong>Tarczyca:</strong> Położona na szyi, produkuje tyroksynę (T4) i trójjodotyroninę (T3) (zawierają jod) oraz kalcytoninę.</p>
+<p><strong>Trzustka (Wyspy Langerhansa):</strong> Działa jako gruczoł mieszany. Komórki alfa produkują glukagon, komórki beta produkują insulinę.</p>
+<p><strong>Nadnercza:</strong></p>
+<ul class="list-disc pl-6 mb-2">
+<li>Kora nadnerczy: produkuje kortykosteroidy (w tym kortyzol – hormon stresu).</li>
+<li>Rdzeń nadnerczy: produkuje katecholaminy (adrenalinę i noradrenalinę).</li>
+</ul>
+<p><strong>Szyszynka:</strong> Mały gruczoł w mózgowiu, wydziela melatoninę.</p>
+<p><strong>Gonady (Jajniki i Jądra):</strong> Jajniki produkują estrogeny i progesteron; jądra produkują androgeny (testosteron).</p>
+<h3 class="text-lg font-bold mt-4">Funkcje szczegółowe</h3>
+<ul class="list-disc pl-6 space-y-1">
+<li><strong>Regulacja metabolizmu i energii:</strong> T3 i T4 podnoszą tempo metabolizmu komórkowego. Insulina obniża poziom glukozy we krwi (ułatwia jej wnikanie do komórek i stymuluje syntezę glikogenu - glikogenogenezę), a glukagon podwyższa jej poziom (stymuluje rozpad glikogenu w wątrobie - glikogenolizę).</li>
+<li><strong>Reakcja stresowa (Adaptacyjna):</strong> Adrenalina (rdzeń nadnerczy) działa natychmiastowo pod wpływem stymulacji nerwowej w stresie: przyspiesza akcję serca, podnosi ciśnienie, rozszerza oskrzela. Kortyzol (kora nadnerczy) działa długofalowo: podnosi poziom glukozy we krwi, tłumi stany zapalne.</li>
+<li><strong>Gospodarka wapniowo-fosforanowa:</strong> Parathormon (z przytarczyc) uwalnia wapń z kości do krwi (podnosi poziom Ca2+), a kalcytonina (z tarczycy) działa odwrotnie – wbudowuje wapń do kości.</li>
+<li><strong>Regulacja rytmów biologicznych:</strong> Melatonina z szyszynki reguluje cykl snu i czuwania w zależności od natężenia światła docierającego do oczu.</li>
+<li><strong>Zasada ujemnego sprzężenia zwrotnego:</strong> Mechanizm kontrolny – wysoki poziom hormonu obwodowego (np. tyroksyny) hamuje wydzielanie hormonu tropowego (TSH) i neurohormonów podwzgórza, co zapobiega nadprodukcji.</li>
+</ul>
+`,
+                highlights: [
+                    "Hormony białkowe wiążą się z receptorami błonowymi, a sterydowe przenikają do wnętrza komórki.",
+                    "Rdzeń nadnerczy wydziela adrenalinę pod wpływem stymulacji nerwowej (szybki stres).",
+                    "Ujemne sprzężenie zwrotne zapobiega nadprodukcji hormonów obwodowych."
+                ],
+                table: [
+                    { name: "Insulina / Glukagon", desc: "Antagonistyczne hormony trzustki regulujące gospodarkę węglowodanową." },
+                    { name: "Tyroksyna (T4)", desc: "Hormon tarczycy zawierający jod, stymulujący ogólny metabolizm ustrojowy." },
+                    { name: "Wazopresyna (ADH)", desc: "Syntetyzowana w podwzgórzu, uwalniana przez przysadkę; reguluje resorpcję wody w nerkach." }
+                ],
+                video: "https://www.youtube.com/watch?v=2tzdWhqV7Rs",
+                imageDesc: "🧪 Lokalizacja głównych gruczołów dokrewnych.",
+                quiz: [
+                    { q: "Jaki hormon jest wydzielany przez komórki alfa wysp Trzustkowych w reakcji na głód?", a: ["Insulina", "Glukagon", "Kortyzol"], c: 1 },
+                    { q: "Zasada ujemnego sprzężenia zwrotnego oznacza, że wzrost stężenia hormonu tarczycy we krwi powoduje:", a: ["Wzrost wydzielania TSH przez przysadkę", "Spadek wydzielania TSH i TRH", "Zahamowanie pracy nerek"], c: 1 },
+                    { q: "Który z wymienionych hormonów posiada strukturę sterydową i może swobodnie przenikać przez błonę komórkową?", a: ["Kortyzol", "Insulina", "Adrenalina"], c: 0 },
+                    { q: "Hormonem wydzielanym przez tylny płat przysadki (a produkowanym w podwzgórzu), regulującym skurcze macicy, jest:", a: ["Prolaktyna", "Oksytocyna", "Progesteron"], c: 1 },
+                    { q: "Hormonem antagonistycznym do kalcytoniny (podnoszącym poziom wapnia we krwi) jest:", a: ["Parathormon (PTH)", "Tyroksyna", "Glukagon"], c: 0 }
+                ]
+            },
+            rozrodczy: {
+                title: "Układ rozrodczy",
+                icon: "👶",
+                desc: "Gametogeneza, produkcja hormonów płciowych i podtrzymanie ciągłości gatunku.",
+                imageUrl: "https://staticskul.iplsc.com/skul_production_2023_01_17/ea53950fe9fd197c3c4c2f7f38cdf1f1-content.png",
+                text: `
+<p>Umożliwia przekazanie materiału genetycznego i wydanie na świat potomstwa.</p>
+<h3 class="text-lg font-bold mt-4">Budowa szczegółowa</h3>
+<p><strong>Układ rozrodczy męski:</strong></p>
+<ul class="list-disc pl-6 mb-2">
+<li>Jądra: leżą w mosznie (gdzie panuje temperatura o ok. 2–3 °C niższa niż wewnątrz ciała, niezbędna do spermatogenezy). Zawierają kanaliki nasienne kręte. Komórki Sertolego zapewniają tu wsparcie dla rozwijających się komórek.</li>
+<li>Najądrza i nasieniowody: miejsce dojrzewania i droga transportu plemników.</li>
+<li>Gruczoły dodatkowe: pęcherzyki nasienne i prostata (gruczoł krokowy) – produkują płyn odżywczy dla plemników, tworząc nasienie (spermę).</li>
+<li>Prącie: narząd kopulacyjny, zawiera ciała jamiste (które wypełniają się krwią podczas erekcji).</li>
+</ul>
+<p><strong>Układ rozrodczy żeński:</strong></p>
+<ul class="list-disc pl-6 mb-2">
+<li>Jajniki: parzyste narządy produkujące komórki jajowe w pęcherzykach jajnikowych (Graafa).</li>
+<li>Jajowody: przewody wyścielone nabłonkiem migawkowym, łączące jajniki z macicą; miejsce, w którym najczęściej dochodzi do zapłodnienia.</li>
+<li>Macica: gruszkowaty narząd mięśniowy. Składa się z trzonu, szyjki macicy oraz endometrium (błony śluzowej podatnej na zmiany hormonalne).</li>
+<li>Pochwa: elastyczny kanał mięśniowy, narząd kopulacyjny i kanał rodny.</li>
+<li>Narządy płciowe zewnętrzne (Srom): wargi sromowe, łechtaczka.</li>
+</ul>
+<h3 class="text-lg font-bold mt-4">Funkcje szczegółowe</h3>
+<p><strong>Gametogeneza (zachodzi w wyniku mejozy, redukującej liczbę chromosomów do 1n):</strong></p>
+<ul class="list-disc pl-6 mb-2">
+<li>Spermatogeneza (u mężczyzn): ciągły proces produkcji plemników w jądrach (od okresu pokwitania do późnej starości). Plemnik składa się z główki (z jądrem komórkowym i akrosomem zawierającym enzymy), wstawki (z mitochondriami) i witki.</li>
+<li>Oogeneza (u kobiet): cykliczny proces dojrzewania komórki jajowej (raz na ok. 28 dni).</li>
+</ul>
+<p><strong>Regulacja cyklu miesiączkowego (żeńskiego):</strong> Kontrolowany przez oś hormonalną (FSH i LH z przysadki oraz estrogeny i progesteron z jajników):</p>
+<ul class="list-disc pl-6 mb-2">
+<li>Faza folikularna: wzrost pęcherzyka pod wpływem FSH, produkcja estrogenów, odbudowa endometrium.</li>
+<li>Owulacja (ok. 14 dnia): pęknięcie pęcherzyka Graafa indukowane gwałtownym wyrzutem LH i uwolnienie komórki jajowej (oocytu II rzędu zatrzymanego w metafazie II mejozy) do jajowodu.</li>
+<li>Faza lutealna: przekształcenie pękniętego pęcherzyka w ciało żółte, które produkuje duże ilości progesteronu (przygotowanie macicy na przyjęcie zarodka). Jeśli nie dojdzie do zapłodnienia, ciało żółte zanika, spada poziom hormonów i następuje menstruacja (złuszczenie endometrium).</li>
+</ul>
+<p><strong>Zapłodnienie i Ontogeneza:</strong> Połączenie plemnika z komórką jajową w jajowodzie daje początek zygocie. Zygota dzieli się bruzdkowo, wędruje do macicy i jako blastocysta zagnieżdża się (implantacja) w endometrium.</p>
+<p><strong>Podtrzymanie ciąży:</strong> Powstaje łożysko – narząd łączący matkę z płodem (wymiana gazowa, odżywcza i odpornościowa bez mieszania się krwi). Łożysko przejmuje funkcję hormonalną, wydzielając m.in. progesteron oraz gonadotropinę kosmówkową (hCG).</p>
+`,
+                highlights: [
+                    "Gamety powstają w wyniku mejozy, redukującej liczbę chromosomów do 1n.",
+                    "Komórki Sertolego zapewniają wsparcie metaboliczne dla rozwijających się plemników.",
+                    "Spadek poziomu progesteronu pod koniec cyklu wywołuje złuszczanie endometrium (miesiączkę)."
+                ],
+                table: [
+                    { name: "Oocyt II rzędu", desc: "Żeńska komórka jajowa zahamowana w metafazie II mejozy do momentu zapłodnienia." },
+                    { name: "Ciałko żółte", desc: "Przekształcony pęcherzyk jajnikowy wydzielający duże ilości progesteronu." },
+                    { name: "Komórki Leydiga", desc: "Komórki śródmiąższowe jądra sekrecjonujące testosteron pod wpływem LH." }
+                ],
+                video: "https://www.youtube.com/watch?v=przI18bbMnA",
+                imageDesc: "🧬 Budowa układu rozrodczego męskiego i żeńskiego.",
+                quiz: [
+                    { q: "Znajdź hormon bezpośrednio indukujący proces owulacji w połowie cyklu:", a: ["Progesteron", "Hormon luteinizujący (LH)", "Estrogen"], c: 1 },
+                    { q: "W jakim odcinku żeńskiego układu rozrodczego dochodzi zazwyczaj do zapłodnienia?", a: ["W macicy", "W jajowodzie", "W pochwie"], c: 1 },
+                    { q: "Komórki odpowiedzialne za produkcję testosteronu w jądrach to komórki:", a: ["Sertolego", "Leydiga", "Plemnikowe"], c: 1 },
+                    { q: "Nagły spadek stężenia którego hormonu pod koniec fazy cyklu wywołuje krwawienie miesiączkowe?", a: ["Progesteronu", "Estrogenu", "LH"], c: 0 },
+                    { q: "Na jakim etapie podziału mejotycznego zostaje zahamowany oocyt II rzędu przed zapłodnieniem?", a: ["W profazie I", "W metafazie II", "W anafazie I"], c: 1 }
+                ]
+            }
+        };
+
+        let currentActiveSystem = null;
+
+        window.onload = function() {
+            generateMenusAndGrids();
+            showSection('home');
+        };
+
+        function generateMenusAndGrids() {
+            const dropdown = document.getElementById('dropdown-menu');
+            const grid = document.getElementById('systems-grid');
+            
+            dropdown.innerHTML = '';
+            grid.innerHTML = '';
+
+            for (const key in biologyData) {
+                const item = biologyData[key];
+                
+                const dropdownBtn = document.createElement('button');
+                dropdownBtn.className = "w-full text-left px-3 py-2 text-sm rounded-md hover:bg-slate-50 hover:text-bioAccent transition-colors text-slate-700 font-medium";
+                dropdownBtn.innerHTML = `${item.icon} ${item.title.split(' ')[0]}`;
+                dropdownBtn.onclick = () => loadSystem(key);
+                dropdown.appendChild(dropdownBtn);
+
+                const card = document.createElement('div');
+                card.className = "bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 cursor-pointer flex flex-col justify-between group";
+                card.onclick = () => loadSystem(key);
+                card.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="text-3xl">${item.icon}</div>
+                        <h3 class="text-lg font-bold text-slate-900 group-hover:text-bioAccent transition-colors">${item.title}</h3>
+                        <p class="text-slate-500 text-sm leading-relaxed">${item.desc}</p>
+                    </div>
+                    <div class="pt-4 text-xs font-semibold text-bioAccent flex items-center gap-1">
+                        Rozpocznij moduł →
+                    </div>
+                `;
+                grid.appendChild(card);
+            }
+        }
+
+        function showSection(section) {
+            const homeSec = document.getElementById('home-section');
+            const contentSec = document.getElementById('system-content-section');
+            
+            if (section === 'home') {
+                homeSec.classList.remove('hidden');
+                contentSec.classList.add('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                homeSec.classList.add('hidden');
+                contentSec.classList.remove('hidden');
+            }
+        }
+
+        function scrollToSystems() {
+            document.getElementById('systems-grid').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function openImageModal(url) {
+            const modal = document.getElementById('image-modal');
+            const modalImg = document.getElementById('modal-img');
+            modalImg.src = url;
+            modal.classList.remove('hidden');
+        }
+
+        function closeImageModal() {
+            const modal = document.getElementById('image-modal');
+            modal.classList.add('hidden');
+        }
+
+        function loadSystem(key) {
+            currentActiveSystem = key;
+            const data = biologyData[key];
+            
+            document.getElementById('system-title').innerText = data.title;
+            document.getElementById('system-text').innerHTML = data.text;
+            
+            const highlightsList = document.getElementById('system-highlights');
+            highlightsList.innerHTML = '';
+            data.highlights.forEach(h => {
+                const li = document.createElement('li');
+                li.innerText = h;
+                highlightsList.appendChild(li);
+            });
+
+            const tbody = document.getElementById('system-table-body');
+            tbody.innerHTML = '';
+            const col1 = document.getElementById('col1');
+            const col2 = document.getElementById('col2');
+            const col3 = document.getElementById('col3');
+
+            if (key === "powłokowy") {
+                col1.textContent = "Cecha";
+                col2.textContent = "Naskórek";
+                col3.textContent = "Skóra właściwa";
+                col3.classList.remove("hidden");
+
+                data.table.forEach(row => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-slate-50/50 transition-colors";
+                    tr.innerHTML = `
+                        <td class="py-3 px-4 font-semibold text-slate-900">${row.cecha}</td>
+                        <td class="py-3 px-4">${row.naskorek}</td>
+                        <td class="py-3 px-4">${row.skora}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } else {
+                col1.textContent = "Element / Proces";
+                col2.textContent = "Charakterystyka / Rola w organizmie";
+                col3.classList.add("hidden");
+
+                data.table.forEach(row => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-slate-50/50 transition-colors";
+                    tr.innerHTML = `
+                        <td class="py-3 px-4 font-semibold text-slate-900 max-w-[150px]">${row.name}</td>
+                        <td class="py-3 px-4 text-slate-600 leading-relaxed" colspan="2">${row.desc}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            const imgPlaceholder = document.getElementById('system-image-placeholder');
+            imgPlaceholder.innerHTML = `
+                <img src="${data.imageUrl}" alt="${data.title}" class="w-full h-48 object-cover rounded-lg shadow-inner mb-2 cursor-zoom-in hover:brightness-95 transition-all" onclick="openImageModal('${data.imageUrl}')" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1532187863486-abf9d39d6618?w=600';">
+                <div class="text-[11px] font-medium text-slate-600 px-2 text-left">${data.imageDesc}</div>
+            `;
+
+            const videoContainer = document.getElementById('video-container');
+            videoContainer.parentElement.firstElementChild.nextElementSibling.className = ""; 
+
+            videoContainer.className = "w-full pt-2";
+            videoContainer.innerHTML = `
+                <a href="${data.video}" target="_blank" class="flex flex-col items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white text-center p-4 rounded-xl font-semibold transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                    <span class="text-2xl">▶</span>
+                    <span>Otwórz materiał wideo na YouTube</span>
+                </a>
+            `;
+
+            generateQuiz(data.quiz);
+
+            showSection('content');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function generateQuiz(quizData) {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+            document.getElementById('quiz-result').classList.add('hidden');
+
+            quizData.forEach((qObj, qIdx) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = "space-y-2";
+                qDiv.innerHTML = `<p class="font-semibold text-slate-900 text-sm">${qIdx + 1}. ${qObj.q}</p>`;
+                
+                const answersDiv = document.createElement('div');
+                answersDiv.className = "grid grid-cols-1 sm:grid-cols-2 gap-2";
+                
+                qObj.a.forEach((ans, aIdx) => {
+                    answersDiv.innerHTML += `
+                        <label class="flex items-center gap-3 bg-white px-4 py-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors text-xs text-slate-700">
+                            <input type="radio" name="question-${qIdx}" value="${aIdx}" class="text-bioAccent focus:ring-bioAccent">
+                            <span>${ans}</span>
+                        </label>
+                    `;
+                });
+                
+                qDiv.appendChild(answersDiv);
+                container.appendChild(qDiv);
+            });
+        }
+
+        function checkQuiz() {
+            const data = biologyData[currentActiveSystem];
+            let score = 0;
+            let total = data.quiz.length;
+
+            data.quiz.forEach((qObj, qIdx) => {
+                const selected = document.querySelector(`input[name="question-${qIdx}"]:checked`);
+                const parentLabels = document.querySelectorAll(`input[name="question-${qIdx}"]`);
+                
+                parentLabels.forEach(input => {
+                    input.parentElement.classList.remove('bg-emerald-100', 'border-emerald-300', 'bg-red-100', 'border-red-300');
+                });
+
+                if (selected) {
+                    const answerIndex = parseInt(selected.value);
+                    if (answerIndex === qObj.c) {
+                        score++;
+                        selected.parentElement.classList.add('bg-emerald-100', 'border-emerald-300');
+                    } else {
+                        selected.parentElement.classList.add('bg-red-100', 'border-red-300');
+                        parentLabels[qObj.c].parentElement.classList.add('bg-emerald-50', 'border-emerald-200');
+                    }
+                } else {
+                    parentLabels[qObj.c].parentElement.classList.add('bg-emerald-50', 'border-emerald-200');
+                }
+            });
+
+            const resultDiv = document.getElementById('quiz-result');
+            resultDiv.innerText = `Twój wynik: ${score} / ${total} (${Math.round((score/total)*100)}%)`;
+            resultDiv.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
